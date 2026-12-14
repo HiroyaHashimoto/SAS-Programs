@@ -1,0 +1,169 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /**************************************************************************************************
+5          programmer    :Hiroya Hashimioto
+6          file name     :macro RMST CIs.sas
+7          date created  :2020/08/27
+8               modified :
+9          description   :SAS macro to estimate some confidence intervals considered for RMST.
+10         **************************************************************************************************/
+11
+12         title ;
+13         footnote ;
+14
+15         %macro rmst_ci(data,       /* source data */
+16                         time,       /* time to event */
+17                         status,     /* variable indicating event or censored */
+18                         cen_ind,    /* value indicating censoring */
+19                         tau,        /* truncation time */
+20                         alpha,      /* gives (1-alpha) confidence interval */
+21                         output     /* the output dataset name */
+22                         );
+23
+24         data mac1;
+25           set &data;
+26           t_tau=&time/&tau;
+27           if t_tau>1 then &status=&cen_ind;
+28
+29
+30         ods listing close;
+31         proc lifetest data=mac1 timelim=1;
+32           time t_tau * &status(&cen_ind);
+33           ods output Means=mac2
+34                      ProductLimitEstimates=mac3(where=(survival ne . and t_tau <= 1));
+35         run;
+36         ods listing;
+37
+38         proc sort data=mac3 out=mac4(keep= failed);
+39           by descending failed;
+40         run;
+41
+42         data mac5;
+43           set mac4(obs=1);
+44         run;
+45
+46         data mac6;
+47           merge mac2 mac5;
+48         run;
+49
+50         %let c= 1-&alpha./2;
+51
+52         data &output(drop=stratum mean stderr bias failed se_km);
+53           set mac6;
+54
+55           Estimate = Mean*&tau;
+56
+57           SE_KM=StdErr*sqrt((failed-1)/failed);
+58
+59           NT_Gw_L    = (Mean - SE_KM*quantile('NORMAL',&c.))*&tau;
+60           NT_Gw_U    = (Mean + SE_KM*quantile('NORMAL',&c.))*&tau;
+61           CLL_Gw_L   = (exp(-exp( log(-log(Mean)) - quantile('NORMAL',&c.)*(1/log(Mean))*(1/Mean)*SE_KM )))*&tau;
+62           CLL_Gw_U   = (exp(-exp( log(-log(Mean)) + quantile('NORMAL',&c.)*(1/log(Mean))*(1/Mean)*SE_KM )))*&tau;
+63           ASR_Gw_L   = ((sin( arsin(sqrt(Mean)) - quantile('NORMAL',&c.)*(1/sqrt(1-Mean))*(1/(2*sqrt(Mean)))*SE_KM ))**2)*&tau;
+64           ASR_Gw_U   = ((sin( arsin(sqrt(Mean)) + quantile('NORMAL',&c.)*(1/sqrt(1-Mean))*(1/(2*sqrt(Mean)))*SE_KM ))**2)*&tau;
+65           Logit_Gw_L = (-1/(1+exp( log(Mean/(1-Mean)) - quantile('NORMAL',&c.)*(1/(Mean*(1-Mean)))*SE_KM )) +1)*&tau;
+66           Logit_Gw_U = (-1/(1+exp( log(Mean/(1-Mean)) + quantile('NORMAL',&c.)*(1/(Mean*(1-Mean)))*SE_KM )) +1)*&tau;
+67
+68           NT_KM_L    = (Mean - StdErr*quantile('NORMAL',&c.))*&tau;
+69           NT_KM_U    = (Mean + StdErr*quantile('NORMAL',&c.))*&tau;
+70           CLL_KM_L   = (exp(-exp( log(-log(Mean)) - quantile('NORMAL',&c.)*(1/log(Mean))*(1/Mean)*StdErr )))*&tau;
+71           CLL_KM_U   = (exp(-exp( log(-log(Mean)) + quantile('NORMAL',&c.)*(1/log(Mean))*(1/Mean)*StdErr )))*&tau;
+72           ASR_KM_L   = ((sin( arsin(sqrt(Mean)) - quantile('NORMAL',&c.)*(1/sqrt(1-Mean))*(1/(2*sqrt(Mean)))*StdErr ))**2)*&tau;
+73           ASR_KM_U   = ((sin( arsin(sqrt(Mean)) + quantile('NORMAL',&c.)*(1/sqrt(1-Mean))*(1/(2*sqrt(Mean)))*StdErr ))**2)*&tau;
+74           Logit_KM_L = (-1/(1+exp( log(Mean/(1-Mean)) - quantile('NORMAL',&c.)*(1/(Mean*(1-Mean)))*StdErr )) +1)*&tau;
+75           Logit_KM_U = (-1/(1+exp( log(Mean/(1-Mean)) + quantile('NORMAL',&c.)*(1/(Mean*(1-Mean)))*StdErr )) +1)*&tau;
+76
+77         run;
+78
+79         proc datasets lib=work nolist;
+80           delete mac:;
+81         run;quit;
+82
+83         %mend;
+84
+85
+86         data bmt_all;
+87           set sashelp.bmt;
+88           where group="ALL";
+89         run;
+
+NOTE: There were 38 observations read from the data set SASHELP.BMT.
+      WHERE group='ALL';
+NOTE: The data set WORK.BMT_ALL has 38 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+90
+91         %rmst_ci(bmt_all, T, Status, 0, 1000, 0.05, result);
+
+NOTE: There were 38 observations read from the data set WORK.BMT_ALL.
+NOTE: The data set WORK.MAC1 has 38 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: PROCEDURE LIFETEST used (Total process time):
+      real time           0.16 seconds
+      cpu time            0.15 seconds
+      
+
+NOTE: There were 24 observations read from the data set WORK.MAC3.
+NOTE: The data set WORK.MAC4 has 24 observations and 1 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 1 observations read from the data set WORK.MAC4.
+NOTE: The data set WORK.MAC5 has 1 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 1 observations read from the data set WORK.MAC2.
+NOTE: There were 1 observations read from the data set WORK.MAC5.
+NOTE: The data set WORK.MAC6 has 1 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+WARNING: The variable stratum in the DROP, KEEP, or RENAME list has never been referenced.
+WARNING: The variable bias in the DROP, KEEP, or RENAME list has never been referenced.
+
+NOTE: There were 1 observations read from the data set WORK.MAC6.
+NOTE: The data set WORK.RESULT has 1 observations and 17 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: Deleting WORK.MAC1 (memtype=DATA).
+NOTE: Deleting WORK.MAC2 (memtype=DATA).
+NOTE: Deleting WORK.MAC3 (memtype=DATA).
+NOTE: Deleting WORK.MAC4 (memtype=DATA).
+NOTE: Deleting WORK.MAC5 (memtype=DATA).
+NOTE: Deleting WORK.MAC6 (memtype=DATA).
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+92
+93
+94         proc print data=result noobs; run;
+
+NOTE: There were 1 observations read from the data set WORK.RESULT.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

@@ -1,0 +1,12 @@
+                                                                                   21:50 Monday, December 14, 2026     1
+
+                                                                                             Logit_     Logit_
+          Estimate    NT_Gw_L    NT_Gw_U    CLL_Gw_L    CLL_Gw_U    ASR_Gw_L    ASR_Gw_U       Gw_L       Gw_U
+
+           517.571    393.256    641.887     387.343     632.963     393.993     640.068    394.708    638.346
+
+                                                                                 Logit_     Logit_
+          NT_KM_L    NT_KM_U    CLL_KM_L    CLL_KM_U    ASR_KM_L    ASR_KM_U       KM_L       KM_U
+
+          390.582    644.561     384.461     635.229     391.380     642.634    392.153    640.814
+

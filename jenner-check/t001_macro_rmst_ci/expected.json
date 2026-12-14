@@ -1,0 +1,23 @@
+{
+  "_captured_at": "2026-12-14T21:51:15.723235Z",
+  "_captured_run_id": "r_170d451b30664faf992977ce3a3172ae",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: There were 38 observations read from the data set SASHELP.BMT.",
+    "NOTE: The data set WORK.BMT_ALL has 38 observations and 3 variables.",
+    "NOTE: The data set WORK.RESULT has 1 observations and 17 variables.",
+    "NOTE: PROCEDURE LIFETEST used"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": [
+      "The variable stratum in the DROP, KEEP, or RENAME list has never been referenced.",
+      "The variable bias in the DROP, KEEP, or RENAME list has never been referenced."
+    ]
+  }
+}
