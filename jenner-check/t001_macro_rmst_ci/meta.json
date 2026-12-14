@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_macro_rmst_ci",
+  "source_file": "macro RMST CIs.sas",
+  "source_blob_sha": "67b029b0d427d60656f9f84d4dbe06b5c3111f7c",
+  "source_commit": "76045eba1ef9148f71e281b83164392b6f31218b",
+  "notes": "rmst_ci macro and its bmt_all call kept as written; session/path preamble (dm, execpath, libname output) omitted, a PROC PRINT of the result added"
+}
